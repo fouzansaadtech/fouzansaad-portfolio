@@ -14,15 +14,61 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet"
      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
+    <canvas id="netbg"></canvas>
+
+    <div id="intro" aria-hidden="true">
+        <div class="i-glow g1"></div><div class="i-glow g2"></div><div class="i-glow g3"></div>
+        <div class="i-head"><h2>Turning data into decisions</h2><p>Dashboards, automation and machine learning models</p></div>
+        <div class="i-stage" id="istage">
+            <svg id="inet" viewBox="0 0 600 340"></svg>
+            <div class="i-tile t1"><i class="fa-solid fa-database"></i></div>
+            <div class="i-tile t2"><i class="fa-brands fa-python"></i></div>
+            <div class="i-tile t3"><i class="fa-solid fa-chart-column"></i></div>
+            <div class="i-tile t4"><i class="fa-solid fa-file-excel"></i></div>
+            <div class="i-tile t5"><i class="fa-solid fa-table"></i></div>
+            <div class="i-chart"><span></span><span></span><span></span><span></span><span></span></div>
+            <div class="i-cap c-a">Data</div><div class="i-cap c-b">ML model</div><div class="i-cap c-c">Insights</div>
+        </div>
+                <div class="i-side i-left">
+            <div class="sc code" style="--cc:#22d3ee;--d:.5s"><small>sql</small>
+                <code style="--l:0"><b class="k">SELECT</b> team, <b class="f">SUM</b>(hours)</code>
+                <code style="--l:1"><b class="k">FROM</b> tool_usage</code>
+                <code style="--l:2"><b class="k">GROUP BY</b> team;</code></div>
+            <div class="sc code" style="--cc:#fbbf24;--d:1.1s"><small>python</small>
+                <code style="--l:0"><b class="k">import</b> pandas <b class="k">as</b> pd</code>
+                <code style="--l:1">df = pd.read_excel(<b class="s">"data.xlsx"</b>)</code>
+                <code style="--l:2">model.predict(frame)</code></div>
+            <div class="sc" style="--cc:#34d399;--d:1.7s"><small>spreadsheet</small><div class="igrid" id="igrid"></div></div>
+        </div>
+        <div class="i-side i-right">
+            <div class="sc" style="--cc:#ec4899;--d:3s"><small>live detection</small>
+                <svg viewBox="0 0 200 84" class="cam2"><rect width="200" height="84" rx="6" fill="#070b1a"/><rect x="82" y="10" width="36" height="66" rx="4" fill="#2f3d78"/><rect x="88" y="16" width="24" height="12" fill="#22d3ee" opacity=".5"/><rect x="88" y="36" width="24" height="30" fill="#1b2556"/><rect class="bx" x="84" y="32" width="32" height="38" fill="none" stroke="#fbbf24" stroke-width="2" stroke-dasharray="5 3"/><text x="84" y="28" font-size="8" fill="#fbbf24" font-family="Arial" font-weight="700">custodian</text></svg></div>
+            <div class="sc" style="--cc:#8b5cf6;--d:3.5s"><small>deducted calls</small>
+                <div class="dn"><svg viewBox="0 0 70 70"><g transform="rotate(-90 35 35)" fill="none" stroke-width="11"><circle cx="35" cy="35" r="26" stroke="#22d3ee" style="--a:88;--o:0"/><circle cx="35" cy="35" r="26" stroke="#8b5cf6" style="--a:47;--o:-88"/><circle cx="35" cy="35" r="26" stroke="#ec4899" style="--a:28;--o:-135"/></g></svg>
+                <ul><li style="color:#22d3ee">idle</li><li style="color:#8b5cf6">no answer</li><li style="color:#ec4899">bot</li></ul></div></div>
+            <div class="sc" style="--cc:#22d3ee;--d:4s"><small>daily trend</small>
+                <svg viewBox="0 0 200 60" class="ln"><path class="ar" d="M0 50 L20 38 L40 44 L60 26 L80 34 L100 16 L120 28 L140 12 L160 22 L180 8 L200 14 L200 60 L0 60Z" fill="url(#lg)"/><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22d3ee" stop-opacity=".5"/><stop offset="1" stop-color="#22d3ee" stop-opacity="0"/></linearGradient></defs><path class="lp" pathLength="1" d="M0 50 L20 38 L40 44 L60 26 L80 34 L100 16 L120 28 L140 12 L160 22 L180 8 L200 14" fill="none" stroke="#22d3ee" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+        </div>
+        <div class="i-title">
+            <div class="i-name">FOUZAN SAAD H</div>
+            <div class="i-role">
+                <span class="r1"><i class="fa-solid fa-chart-line"></i> Data Analyst</span>
+                <b>+</b>
+                <span class="r2"><i class="fa-solid fa-brain"></i> ML Developer</span>
+            </div>
+        </div>
+        <div class="i-load"><div id="ibar"></div></div>
+    </div>
+
     <div class="cursor-glow"></div>
 
 <header>
 <nav class="navbar">
 
-    <div class="logo">🚀 DATA ANALYST</div>
+    <div class="logo">📊 DATA ANALYST <span class="amp">&amp;</span> ML</div>
 
     <button class="menu-toggle">
         ☰
@@ -38,6 +84,8 @@
 
         <li><a href="#projects">Projects</a></li>
 
+        <li><a href="#ml">ML Work</a></li>
+
         <li><a href="#contact">Contact</a></li>
 
     </ul>
@@ -46,10 +94,12 @@
 </header>
 <section id="home" class="hero">
 
+    <span class="hero-sym" style="left:6%;animation-delay:0s;font-size:22px">{ }</span><span class="hero-sym" style="left:16%;animation-delay:4s;font-size:18px">01</span><span class="hero-sym" style="left:27%;animation-delay:9s;font-size:24px">∑</span><span class="hero-sym" style="left:41%;animation-delay:2s;font-size:20px">%</span><span class="hero-sym" style="left:55%;animation-delay:7s;font-size:22px">SELECT</span><span class="hero-sym" style="left:68%;animation-delay:11s;font-size:18px">10</span><span class="hero-sym" style="left:79%;animation-delay:5s;font-size:24px"></></span><span class="hero-sym" style="left:90%;animation-delay:8s;font-size:20px">Σ</span>
+
     <div class="hero-left">
 
         <div class="hero-badge">
-    🚀 Available for Internships
+    🚀 Available for Opportunities
 </div>
 
         <h1>
@@ -63,17 +113,18 @@
     </h2>
 
         <p class="hero-description">
-            Passionate about transforming raw data into meaningful insights using SQL,
-            Python, Power BI, Excel and PostgreSQL.
+            Turning raw data into insights with SQL, Python and Power BI, and building
+            machine learning models that run on real devices.
         </p>
 
         <div class="hero-skills">
 
-            <span>SQL</span>
-            <span>Python</span>
-            <span>Power BI</span>
-            <span>Excel</span>
-            <span>PostgreSQL</span>
+            <span><i class="fa-solid fa-database"></i> SQL</span>
+            <span><i class="fa-brands fa-python"></i> Python</span>
+            <span><i class="fa-solid fa-chart-column"></i> Power BI</span>
+            <span><i class="fa-solid fa-file-excel"></i> Excel</span>
+            <span><i class="fa-solid fa-brain"></i> Machine Learning</span>
+            <span><i class="fa-solid fa-eye"></i> Object Detection</span>
 
         </div>
 
@@ -99,12 +150,27 @@
 
     <div class="hero-right">
 
-        <img src="Images/fouzan.jng.jpg"
-             alt="Fouzan Saad">
+        <div class="hero-visual">
+            <div class="orbit o1"></div><div class="orbit o2"></div>
+            <div class="ring"></div>
+            <img src="Images/fouzan.jng.jpg" alt="Fouzan Saad">
+
+            <div class="fchip c1" title="Python"><i class="fa-brands fa-python"></i></div>
+            <div class="fchip c2" title="SQL"><i class="fa-solid fa-database"></i></div>
+            <div class="fchip c3" title="Power BI"><i class="fa-solid fa-chart-column"></i></div>
+            <div class="fchip c4" title="Machine Learning"><i class="fa-solid fa-brain"></i></div>
+            <div class="fchip c5" title="Edge AI"><i class="fa-solid fa-microchip"></i></div>
+
+            <div class="fcard code"><small>python</small><code>model.predict(frame)</code><code class="ok">custodian = True</code></div>
+            <div class="fcard bars"><span style="--h:40%"></span><span style="--h:70%"></span><span style="--h:55%"></span><span style="--h:90%"></span><span style="--h:65%"></span></div>
+        </div>
 
     </div>
 
+<a href="#about" class="scroll-cue" aria-label="Scroll down"><span></span></a>
 </section>
+<div class="marquee" aria-hidden="true"><div class="mtrack"><span><i class="fa-brands fa-python"></i> Python</span><span><i class="fa-solid fa-database"></i> SQL</span><span><i class="fa-solid fa-server"></i> PostgreSQL</span><span><i class="fa-solid fa-chart-column"></i> Power BI</span><span><i class="fa-solid fa-file-excel"></i> Excel</span><span><i class="fa-solid fa-table"></i> Pandas</span><span><i class="fa-solid fa-brain"></i> Machine Learning</span><span><i class="fa-solid fa-eye"></i> Object Detection</span><span><i class="fa-solid fa-microchip"></i> Raspberry Pi</span><span><i class="fa-solid fa-robot"></i> Python Automation</span><span><i class="fa-solid fa-microphone-lines"></i> Audio Processing</span><span><i class="fa-brands fa-python"></i> Python</span><span><i class="fa-solid fa-database"></i> SQL</span><span><i class="fa-solid fa-server"></i> PostgreSQL</span><span><i class="fa-solid fa-chart-column"></i> Power BI</span><span><i class="fa-solid fa-file-excel"></i> Excel</span><span><i class="fa-solid fa-table"></i> Pandas</span><span><i class="fa-solid fa-brain"></i> Machine Learning</span><span><i class="fa-solid fa-eye"></i> Object Detection</span><span><i class="fa-solid fa-microchip"></i> Raspberry Pi</span><span><i class="fa-solid fa-robot"></i> Python Automation</span><span><i class="fa-solid fa-microphone-lines"></i> Audio Processing</span></div></div>
+
 <!-- About Section -->
 
 <section id="about" class="about">
@@ -114,33 +180,32 @@
 <h2 id="typing"></h2>
 
 <p class="about-description">
- I recently completed my Bachelor's degree in Computer Science with a specialization in
-Artificial Intelligence and Machine Learning. I graduated in 2026.
-with hands-on experience in SQL (PostgreSQL), Python,
-and Excel for data analysis. Built SQL projects involving joins, subqueries,
-aggregate functions, CASE statements, and data analysis. Seeking an entry
-level Data Analyst or SQL Developer role to apply analytical and problem-solving skills.
+ I completed my B.Sc. in Computer Science with a specialization in Artificial Intelligence
+and Machine Learning in 2026. I use SQL (PostgreSQL), Python, Excel and Power BI to turn raw data
+into dashboards and automation, and I have worked on an edge AI object detection model that runs on a Raspberry Pi.
+I am looking for Data Analyst, SQL Developer and ML Developer opportunities, and I also take on custom ML model projects.
+</p>
 
 <div class="stats">
 
 <div class="stat-card">
-<div class="counter" data-target="3">0</div>
+<div class="counter" data-target="6">0</div>
 <p>Projects</p>
 </div>
 
 <div class="stat-card">
-<div class="counter" data-target="500">0</div>
-<p>SQL Queries</p>
+<div class="counter" data-target="3">0</div>
+<p>Dashboards</p>
 </div>
 
 <div class="stat-card">
-<div class="counter" data-target="5">0</div>
+<div class="counter" data-target="1">0</div>
+<p>ML Model</p>
+</div>
+
+<div class="stat-card">
+<div class="counter" data-target="8">0</div>
 <p>Technologies</p>
-</div>
-
-<div class="stat-card">
-<div class="counter" data-target="2">0</div>
-<p>Certifications</p>
 </div>
 
 </div>
@@ -159,7 +224,7 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
 
 <div class="about-card reveal">
 <h3>💼 Career Goal</h3>
-<p>Data Analyst<br>SQL Developer<br>Business Analyst</p>
+<p>Data Analyst<br>SQL Developer<br>ML Developer</p>
 </div>
 
 </div>
@@ -212,6 +277,31 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
                 <h3>Pandas</h3>
             </div>
 
+            <div class="skill-card reveal">
+                <i class="fa-solid fa-brain"></i>
+                <h3>Machine Learning</h3>
+            </div>
+
+            <div class="skill-card reveal">
+                <i class="fa-solid fa-eye"></i>
+                <h3>Object Detection</h3>
+            </div>
+
+            <div class="skill-card reveal">
+                <i class="fa-solid fa-microchip"></i>
+                <h3>Edge AI</h3>
+            </div>
+
+            <div class="skill-card reveal">
+                <i class="fa-solid fa-robot"></i>
+                <h3>Python Automation</h3>
+            </div>
+
+            <div class="skill-card reveal">
+                <i class="fa-solid fa-microphone-lines"></i>
+                <h3>Audio Processing</h3>
+            </div>
+
         </div>
 
     </div>
@@ -224,15 +314,17 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
         <h2 class="section-title">My Projects</h2>
 
         <p class="section-subtitle">
-            Some projects I've built while learning Data Analytics.
+            Dashboards, machine learning and automation projects I've built.
         </p>
 
-        <div class="projects-grid">
+        <div class="pj-wrap">
+            <button class="pj-nav pj-prev" aria-label="Previous projects" type="button">&#8249;</button>
+            <div class="projects-grid" id="pjTrack">
 
             <!-- Project 1 -->
             <div class="project-card reveal">
 
-                <img src="Images/dashboard.png" alt="Power BI Dashboard">
+                <img src="Images/dashboard.svg" alt="Power BI Dashboard">
 
                 <div class="project-content">
 
@@ -245,15 +337,9 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
 
                     <div class="project-buttons">
 
-                        <a href="https://github.com/fouzansaadtech/Sales-Analytics-PowerBI"
-                           class="btn"
-                           target="_blank">
-                            GitHub
-                        </a>
-
-                        <a href="projects/powerbi.html"
-                           class="btn btn-outline">
-                            View Details
+                        <a href="projects/sales-dashboard.html"
+                           class="btn">
+                            Live Demo
                         </a>
 
                     </div>
@@ -265,7 +351,7 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
             <!-- Project 2 -->
             <div class="project-card reveal">
 
-                <img src="Images/Employee table.png" alt="PostgreSQL Project">
+                <img src="Images/hospital.svg" alt="PostgreSQL Project">
 
                 <div class="project-content">
 
@@ -278,15 +364,34 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
 
                     <div class="project-buttons">
 
-                        <a href="https://github.com/fouzansaadtech/Hospital-SQL-Analysis"
-                           class="btn"
-                           target="_blank">
-                            GitHub
-                        </a>
+                        <a href="projects/hospital.html" class="btn">Live Demo</a>
 
-                        <a href="projects/postgre.html"
-                           class="btn btn-outline">
-                            View Details
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Project 3 -->
+            <div class="project-card reveal">
+
+                <img src="Images/custodian.svg" alt="ATM Custodian Detection">
+
+                <div class="project-content">
+
+                    <h3>🤖 Custodian Detection Model</h3>
+
+                    <p>
+                        Edge AI model on Raspberry Pi that saves a video clip only
+                        when a custodian is detected. Try the interactive demo
+                        (simulated data).
+                    </p>
+
+                    <div class="project-buttons">
+
+                        <a href="projects/custodian.html"
+                           class="btn">
+                            Live Demo
                         </a>
 
                     </div>
@@ -295,12 +400,151 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
 
             </div>
 
+            <!-- 🎙 Python Audio Automation -->
+            <div class="project-card reveal">
+
+                <img src="Images/automation.svg" alt="Python audio automation">
+
+                <div class="project-content">
+
+                    <h3>🎙 Python Audio Automation</h3>
+
+                    <p>
+                        Python script that converts call recordings to text and cross-checks them with billing records. Interactive demo with simulated calls.
+                    </p>
+
+                    <div class="project-buttons">
+
+                        <a href="projects/automation.html"
+                           class="btn">
+                            Live Demo
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- 💳 Call Billing Dashboard -->
+            <div class="project-card reveal">
+
+                <img src="Images/billing.svg" alt="Call billing dashboard">
+
+                <div class="project-content">
+
+                    <h3>💳 Call Billing Dashboard</h3>
+
+                    <p>
+                        Power BI call billing report with invoice, paid and saved amounts, month and bank filters. Recreated demo with simulated data.
+                    </p>
+
+                    <div class="project-buttons">
+
+                        <a href="projects/call-billing.html"
+                           class="btn">
+                            Live Demo
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- 🛠 Productivity &amp; Tool Usage Tracker -->
+            <div class="project-card reveal">
+
+                <img src="Images/tracker.svg" alt="Tool usage tracker">
+
+                <div class="project-content">
+
+                    <h3>🛠 Productivity &amp; Tool Usage Tracker</h3>
+
+                    <p>
+                        Power BI report on daily tool usage by team, with team filters and click-to-explore charts. Recreated demo with simulated data.
+                    </p>
+
+                    <div class="project-buttons">
+
+                        <a href="projects/tool-usage.html"
+                           class="btn">
+                            Live Demo
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+
         </div>
+            <button class="pj-nav pj-next" aria-label="Next projects" type="button">&#8250;</button>
+        </div>
+        <div class="pj-dots" id="pjDots"></div>
 
     </div>
 
 </section>
          
+
+<!-- ==========================
+     Machine Learning Section
+========================== -->
+
+<section id="ml" class="ml">
+
+    <div class="container">
+
+        <h2 class="section-title">Machine Learning &amp; Model Development</h2>
+
+        <p class="section-subtitle">
+            From labelled images to a model running on an edge device.
+        </p>
+
+        <div class="ml-intro reveal">
+            <h3>🤖 ATM Custodian Detection Model</h3>
+            <p>
+                An object detection model that watches an ATM camera feed and saves a
+                video clip only when a custodian visit is detected. Detection classes:
+                <b>atm_door_open</b>, <b>cash_cassette</b> and <b>cash</b>. Any one of
+                them counts as a custodian.
+            </p>
+        </div>
+
+        <div class="ml-steps">
+
+            <div class="ml-step reveal"><i class="fa-solid fa-images"></i><h3>Data &amp; Labelling</h3><p>Collected ATM camera frames and labelled the three classes.</p></div>
+
+            <div class="ml-step reveal"><i class="fa-solid fa-brain"></i><h3>Model Training</h3><p>Trained an object detector with MobileNetV3 SSDLite.</p></div>
+
+            <div class="ml-step reveal"><i class="fa-solid fa-chart-line"></i><h3>Testing &amp; Evaluation</h3><p>Checked detections and confidence for each class on test footage.</p></div>
+
+            <div class="ml-step reveal"><i class="fa-solid fa-file-export"></i><h3>Optimisation</h3><p>Converted the model to TensorFlow Lite for small devices.</p></div>
+
+            <div class="ml-step reveal"><i class="fa-solid fa-microchip"></i><h3>Edge Deployment</h3><p>Runs on a Raspberry Pi with an RTSP CCTV camera and records clips only when a custodian is confirmed.</p></div>
+
+        </div>
+
+        <div class="ml-tags reveal">
+            <span>Python</span><span>TensorFlow Lite</span><span>MobileNetV3 SSDLite</span><span>Object Detection</span><span>Raspberry Pi</span><span>RTSP</span>
+        </div>
+
+        <div class="ml-cta">
+            <a href="projects/custodian.html" class="btn">
+                <i class="fas fa-play"></i>
+                Try the Interactive Demo
+            </a>
+        </div>
+
+        <p class="ml-note">Demo uses simulated data. No company data or footage is shown.</p>
+
+    </div>
+
+</section>
+
 <!-- ==========================
      Contact Section
 ========================== -->
@@ -312,8 +556,13 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
         <h2 class="section-title">Contact Me</h2>
 
         <p class="section-subtitle">
-            Feel free to reach out for internships, collaborations, or opportunities.
+            Open to new opportunities. Need a custom machine learning model for your business? Get in touch.
         </p>
+
+        <div class="paid-note reveal">
+            <h3>🤖 Need a custom ML model?</h3>
+            <p>I build custom machine learning and object detection models for your project. This is a paid service. Email me with your idea and I will reply with details and pricing.</p>
+        </div>
 
         <div class="contact-grid">
 
@@ -350,7 +599,7 @@ level Data Analyst or SQL Developer role to apply analytical and problem-solving
 <button id="topBtn" title="Back to Top">
     ↑
 </button>
-<script src="script.js"></script>
+<script src="script.js?v=3"></script>
 
 
 </body>
