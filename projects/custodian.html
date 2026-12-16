@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATM Custodian Detection | Fouzan Saad</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Nunito+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#141b34;--line:#2a3560;--text:#eef1ff;--mute:#9aa6d1;--violet:#8b5cf6;--pink:#ec4899;--cyan:#22d3ee;--amber:#fbbf24;--green:#34d399}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--text);font:400 16px/1.6 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,.big{font-family:Sora,system-ui,sans-serif;line-height:1.1}
+a{color:var(--cyan)}
+.blob{position:fixed;width:46vw;height:46vw;border-radius:50%;filter:blur(90px);opacity:.28;z-index:-1;animation:drift 18s ease-in-out infinite alternate}
+.b1{background:var(--violet);top:-12vw;left:-10vw}
+.b2{background:var(--pink);bottom:-15vw;right:-10vw;animation-delay:-6s}
+.b3{background:var(--cyan);top:35vh;left:40vw;width:30vw;height:30vw;opacity:.16;animation-delay:-11s}
+@keyframes drift{to{transform:translate(8vw,6vh) scale(1.2)}}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+nav{padding:18px 0}
+section{padding:48px 0}
+h1{font-size:clamp(2.3rem,6.5vw,4.2rem);font-weight:800;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink),var(--amber),var(--cyan));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 8s linear infinite}
+@keyframes flow{to{background-position:300% 0}}
+h2{font-size:1.9rem;margin-bottom:8px}
+.lead{color:var(--mute);max-width:60ch;margin-top:14px}
+#type{color:var(--amber);font-family:Sora;font-weight:600;margin-top:16px;min-height:1.6em}
+#type::after{content:"|";animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:28px}
+.stat{border-radius:14px;padding:16px;background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--c);transition:transform .2s}
+.stat:hover{transform:translateY(-6px) rotate(-1deg)}
+.stat .big{font-size:2.3rem;color:var(--c)}
+.stat small{color:var(--mute)}
+.sim{display:grid;grid-template-columns:1.2fr 1fr;gap:22px;margin-top:22px}
+.cam{background:#070b17;border:1px solid var(--line);border-radius:16px;padding:10px;position:relative;overflow:hidden;box-shadow:0 0 40px #8b5cf633}
+.cam svg{width:100%;display:block}
+.scan{position:absolute;left:0;right:0;height:60px;top:0;background:linear-gradient(transparent,#22d3ee33,transparent);animation:scan 3.2s linear infinite;pointer-events:none}
+@keyframes scan{from{transform:translateY(-60px)}to{transform:translateY(340px)}}
+.box{fill:none;stroke-width:3;opacity:0;transition:opacity .25s;stroke-dasharray:8 4;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.box.on,.lbl.on{opacity:1}
+.lbl{font:700 11px Sora,sans-serif;opacity:0;transition:opacity .25s}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.tg{display:flex;align-items:center;gap:12px;background:#0b1020;border:2px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--text);font:inherit;font-weight:600;cursor:pointer;text-align:left;transition:.2s}
+.tg i{width:38px;height:22px;border-radius:99px;background:var(--line);position:relative;transition:.2s;flex:none}
+.tg i::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s}
+.tg[aria-pressed=true]{border-color:var(--c);box-shadow:0 0 18px var(--c)55}
+.tg[aria-pressed=true] i{background:var(--c)}
+.tg[aria-pressed=true] i::after{left:19px}
+.state{border-radius:12px;padding:12px;background:#0b1020;border:2px solid var(--line);transition:.3s}
+.state.rec{border-color:var(--pink);box-shadow:0 0 22px #ec489966}
+.state b{font-family:Sora}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--mute);margin-right:8px}
+.rec .dot{background:var(--pink);animation:pulse .7s infinite alternate}
+@keyframes pulse{to{transform:scale(1.7);opacity:.4}}
+.prog{height:8px;border-radius:9px;background:var(--line);margin-top:10px;overflow:hidden}
+.prog div{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--amber))}
+.hint{color:var(--mute);font-size:.88rem}
+.flow{display:flex;flex-wrap:wrap;gap:0;margin-top:22px}
+.step{flex:1;min-width:150px;padding:16px 12px;text-align:left;font:inherit;color:var(--text);cursor:pointer;background:var(--panel);border:1px solid var(--line);position:relative;border-radius:0;transition:.25s}
+.step:first-child{border-radius:14px 0 0 14px}.step:last-child{border-radius:0 14px 14px 0}
+.step+.step{margin-left:-1px}
+.step em{font-style:normal;font-size:1.7rem;display:block}
+.step b{display:block;font-family:Sora}
+.step span{font-size:.8rem;color:var(--mute)}
+.step.on{background:linear-gradient(160deg,#2b2160,#4a1f58);border-color:var(--pink);transform:scale(1.05);z-index:2;box-shadow:0 8px 30px #ec489955}
+.step:focus-visible,.chip:focus-visible,.tg:focus-visible,.sbtn:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.bar{height:4px;background:var(--line);margin-top:14px;border-radius:9px;overflow:hidden}
+.bar div{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--violet),var(--pink));transition:width .5s}
+#detail{margin-top:12px;color:var(--mute);min-height:3em}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:16px 0}
+.chip{background:var(--panel);color:var(--text);border:2px solid var(--c,var(--line));border-radius:99px;padding:5px 14px;font:inherit;font-weight:600;cursor:pointer;transition:.2s}
+.chip.on{background:var(--c,var(--violet));color:#0b1020}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600}
+tr.new{animation:fresh 1.6s}
+@keyframes fresh{from{background:#ec489955;transform:translateX(-20px)}to{background:transparent}}
+.tag{padding:2px 10px;border-radius:99px;font-weight:600;font-size:.8rem;color:#0b1020;background:var(--c)}
+.tech{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.tech span{padding:5px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);transition:.2s}
+.tech span:hover{transform:translateY(-4px);border-color:var(--cyan)}
+.note{color:var(--mute);font-size:.85rem;margin-top:12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,120px);background:var(--green);color:#06281c;font-weight:700;padding:10px 18px;border-radius:99px;transition:.4s;z-index:9}
+#toast.show{transform:translate(-50%,0)}
+@media(max-width:760px){.sim{grid-template-columns:1fr}.step{min-width:100%;border-radius:0!important}.step+.step{margin:-1px 0 0}.step.on{transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<nav><div class="wrap"><a href="../index.html#projects">Back to portfolio</a></div></nav>
+
+<header class="wrap"><section style="padding-top:24px">
+  <h1>ATM Custodian Detection</h1>
+  <p id="type"></p>
+  <p class="lead">An edge AI model that watches an ATM camera and saves a video clip only when a custodian is working on the machine. Everything on this page is a simulation. No company data or footage is used.</p>
+  <div class="stats">
+    <div class="stat" style="--c:var(--amber)"><div class="big" data-n="79">0</div><small>% confidence, atm_door_open</small></div>
+    <div class="stat" style="--c:var(--cyan)"><div class="big" data-n="73">0</div><small>% confidence, cash_cassette</small></div>
+    <div class="stat" style="--c:var(--pink)"><div class="big" data-n="90">0</div><small>% confidence, cash</small></div>
+    <div class="stat" style="--c:var(--green)"><div class="big" data-n="3">0</div><small>classes, any one means custodian</small></div>
+  </div>
+</section></header>
+
+<main class="wrap">
+<section>
+  <h2>Try the detector</h2>
+  <p class="lead">Switch on what is happening at the ATM. The model draws a box around it, and as soon as any one class appears the Pi starts saving a clip.</p>
+  <div class="sim">
+    <div class="cam">
+      <svg viewBox="0 0 400 300" role="img" aria-label="Simulated ATM camera view">
+        <rect width="400" height="300" fill="#0a1226"/>
+        <rect y="250" width="400" height="50" fill="#121c3a"/>
+        <rect x="140" y="40" width="120" height="200" rx="8" fill="#2f3d78"/>
+        <rect x="155" y="58" width="90" height="48" rx="4" fill="#22d3ee" opacity=".4"/>
+        <g id="door"><rect x="155" y="125" width="90" height="90" rx="3" fill="#1b2556"/></g>
+        <rect x="170" y="150" width="60" height="30" rx="3" fill="#8b5cf6" id="cass" opacity=".4"/>
+        <g id="cash" opacity=".25"><rect x="282" y="248" width="30" height="13" fill="#34d399" transform="rotate(-8 295 254)"/><rect x="300" y="250" width="30" height="13" fill="#34d399" transform="rotate(6 313 256)"/></g>
+        <rect id="b0" class="box" x="148" y="118" width="104" height="104" stroke="#fbbf24"/>
+        <rect id="b1" class="box" x="164" y="144" width="72" height="42" stroke="#22d3ee"/>
+        <rect id="b2" class="box" x="272" y="236" width="68" height="32" stroke="#ec4899"/>
+        <text id="l0" class="lbl" x="148" y="112" fill="#fbbf24"></text>
+        <text id="l1" class="lbl" x="164" y="138" fill="#22d3ee"></text>
+        <text id="l2" class="lbl" x="268" y="230" fill="#ec4899"></text>
+      </svg><div class="scan"></div>
+    </div>
+    <div class="panel">
+      <button class="tg" style="--c:var(--amber)" data-i="0" aria-pressed="false"><i></i>ATM door is open</button>
+      <button class="tg" style="--c:var(--cyan)" data-i="1" aria-pressed="false"><i></i>Cash cassette is out</button>
+      <button class="tg" style="--c:var(--pink)" data-i="2" aria-pressed="false"><i></i>Cash is on the floor</button>
+      <div class="state" id="state"><span class="dot"></span><b id="stt">No custodian detected</b><div class="prog"><div id="pg"></div></div></div>
+      <p class="hint">Rule: if any one of the three classes is detected, it counts as a custodian. If none, nothing is recorded.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <p class="lead">Select a step to see what it does. It plays on its own too.</p>
+  <div class="flow" id="flow"></div>
+  <div class="bar"><div id="fbar"></div></div>
+  <p id="detail"></p>
+</section>
+
+<section>
+  <h2>Saved clips</h2>
+  <p class="lead">There is no dashboard. Each confirmed custodian visit becomes a video file in a folder. Use the detector above to add new clips here.</p>
+  <div class="controls" id="chips"></div>
+  <div class="tw"><table><thead><tr><th>Clip file</th><th>Triggered by</th><th>Confidence</th><th>Length</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" id="fcount"></p>
+</section>
+
+<section>
+  <h2>What I did</h2>
+  <p class="lead">Worked on the custodian detection model and the Raspberry Pi script that saves a video clip only when a custodian is confirmed from three classes: open door, cash cassette and cash on the floor.</p>
+  <div class="tech"><span>Python</span><span>TensorFlow Lite</span><span>MobileNetV3 SSDLite</span><span>Raspberry Pi</span><span>RTSP camera</span></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cls=["atm_door_open","cash_cassette","cash"],col=["#fbbf24","#22d3ee","#ec4899"],base=[79,73,90];
+const pad=n=>String(n).padStart(2,"0");
+// typing line
+const words=["Edge AI on a Raspberry Pi","Records only when it matters","Three classes, one simple rule"];
+let wi=0,ci=0,del=false;
+(function ty(){const w=words[wi];ci+=del?-1:1;$("type").textContent=w.slice(0,ci);
+ let d=del?30:60;if(!del&&ci===w.length){del=true;d=1400}else if(del&&ci===0){del=false;wi=(wi+1)%words.length;d=300}setTimeout(ty,d)})();
+// count-up
+document.querySelectorAll("[data-n]").forEach(e=>{const t=+e.dataset.n;let v=0;const iv=setInterval(()=>{v+=Math.ceil(t/30);if(v>=t){v=t;clearInterval(iv)}e.textContent=v},30)});
+// simulator
+const on=[false,false,false];let rec=false,tmr;
+document.querySelectorAll(".tg").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;on[i]=!on[i];b.setAttribute("aria-pressed",on[i]);
+  $("b"+i).classList.toggle("on",on[i]);$("l"+i).classList.toggle("on",on[i]);
+  if(on[i])$("l"+i).textContent=cls[i]+" "+(base[i]-4+Math.floor(Math.random()*9))+"%";
+  $("cash").setAttribute("opacity",on[2]?1:.25);$("cass").setAttribute("opacity",on[1]?1:.4);
+  if(on[i]&&!rec)startRec(i);update()});
+function update(){const any=on.some(Boolean);$("state").classList.toggle("rec",rec);
+  $("stt").textContent=rec?"Custodian confirmed. Saving clip...":any?"Custodian detected":"No custodian detected"}
+function startRec(i){rec=true;let p=0;update();clearInterval(tmr);
+  tmr=setInterval(()=>{p+=2.5;$("pg").style.width=p+"%";if(p>=100){clearInterval(tmr);rec=false;
+    const c=mk(new Date(),i);c.fresh=true;clips.unshift(c);draw();toast("Clip saved: "+c.n);setTimeout(()=>{$("pg").style.width=0},700);update()}},100)}
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),2600)}
+// pipeline
+const S=[["📹","CCTV camera","RTSP stream","The ATM camera sends a live video stream over RTSP."],
+["🍓","Raspberry Pi","Edge device","The Pi reads frames from the stream and runs the model on the device, so video does not need to leave the site."],
+["🧠","Detection model","MobileNetV3 SSDLite","A TensorFlow Lite model looks for atm_door_open, cash_cassette and cash in each frame."],
+["✅","Custodian check","Any one class","If any of the three classes is detected with enough confidence, it counts as a custodian visit."],
+["🎬","Clip saved","Video file","A short video clip is recorded and saved. Nothing is recorded when no custodian is detected."]];
+const fl=$("flow");let si=0,hold=0;
+S.forEach((s,i)=>{const e=document.createElement("button");e.className="step";e.innerHTML="<em>"+s[0]+"</em><b>"+s[1]+"</b><span>"+s[2]+"</span>";e.onclick=()=>{si=i;hold=Date.now()+8000;show()};fl.append(e)});
+function show(){[...fl.children].forEach((e,i)=>e.classList.toggle("on",i===si));$("detail").textContent=S[si][3];$("fbar").style.width=(si+1)/S.length*100+"%"}
+show();setInterval(()=>{if(Date.now()>hold){si=(si+1)%S.length;show()}},2800);
+// clips
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;const clips=[];
+function mk(t,k){k=k===undefined?Math.floor(rnd()*3):k;
+  return {n:"custodian_"+t.getFullYear()+pad(t.getMonth()+1)+pad(t.getDate())+"_"+pad(t.getHours())+pad(t.getMinutes())+pad(t.getSeconds())+".mp4",k,cf:Math.round(base[k]-4+Math.random()*9),len:Math.floor(8+Math.random()*14)}}
+for(let i=5;i>=1;i--){const t=new Date();t.setDate(t.getDate()-Math.floor(i/2));t.setHours(8+Math.floor(rnd()*10),Math.floor(rnd()*60),Math.floor(rnd()*60));clips.unshift(mk(t))}
+let fc=-1;const ch=$("chips");
+["All classes",...cls].forEach((c,i)=>{const e=document.createElement("button");e.className="chip"+(i===0?" on":"");e.style.setProperty("--c",i?col[i-1]:"#8b5cf6");e.textContent=c;
+ e.onclick=()=>{fc=i-1;[...ch.children].forEach(x=>x.classList.toggle("on",x===e));draw()};ch.append(e)});
+function draw(){const f=clips.filter(c=>fc<0||c.k===fc);$("fcount").textContent=f.length+" clip"+(f.length===1?"":"s")+" saved (simulated)";
+ $("rows").innerHTML=f.map(c=>'<tr class="'+(c.fresh?"new":"")+'"><td>'+c.n+'</td><td><span class="tag" style="--c:'+col[c.k]+'">'+cls[c.k]+"</span></td><td>"+c.cf+"%</td><td>"+c.len+" s</td></tr>").join("")||"<tr><td colspan=4>No clips for this class yet. Switch it on in the detector above.</td></tr>";
+ clips.forEach(c=>c.fresh=false)}
+draw();
+</script>
+<script>
+(function(){
+    const css=`.back-pill{display:inline-flex!important;align-items:center;gap:10px;padding:7px 20px 7px 7px!important;border-radius:50px;background:linear-gradient(135deg,#22d3ee,#8b5cf6,#ec4899)!important;background-size:200% 100%!important;color:#fff!important;font:600 15px Poppins,system-ui,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 22px rgba(139,92,246,.45);transition:transform .25s,background-position .5s,box-shadow .25s}
+.back-pill i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a1020;color:#22d3ee;font-style:normal;transition:transform .25s}
+.back-pill:hover,.back-pill:focus-visible{transform:translateY(-3px);background-position:100% 0!important;box-shadow:0 12px 30px rgba(236,72,153,.5)}
+.back-pill:hover i{transform:translateX(-4px) rotate(-360deg);transition:transform .5s}
+@media(prefers-reduced-motion:reduce){.back-pill,.back-pill i{transition:none}}`;
+    document.head.appendChild(document.createElement("style")).textContent=css;
+    let a=[...document.querySelectorAll("a")].find(x=>/back to portfolio/i.test(x.textContent));
+    if(!a){a=document.createElement("a");a.style.margin="16px";document.body.prepend(a)}
+    a.className="back-pill";
+    a.href="../index.html#projects";
+    a.innerHTML="<i aria-hidden='true'>←</i>Back to portfolio";
+})();
+</script>
+</body>
+</html>

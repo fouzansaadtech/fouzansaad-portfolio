@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Productivity and Tool Usage Tracker | Fouzan Saad</title>
+<meta name="description" content="Recreated Power BI style dashboard with simulated data">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070d1c;--panel:#131c33;--line:#243152;--text:#f1f5ff;--mute:#94a3c4;--y:#fbbf24;--o:#f97316;--t:#2dd4bf;--p:#ec4899;--b:#38bdf8;--v:#8b5cf6}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-width:thin;scrollbar-color:#8b5cf6 #070d1c}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:#070d1c}::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#8b5cf6,#ec4899);border-radius:10px;border:3px solid #070d1c}
+body{background:radial-gradient(circle at 30% 0,rgba(45,212,191,.16),transparent 35%),radial-gradient(circle at 100% 100%,rgba(249,115,22,.2),transparent 40%),var(--bg);background-attachment:fixed;color:var(--text);font:400 14px/1.4 Poppins,system-ui,sans-serif}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+aside{background:linear-gradient(#10192f,#2a1a22);border-right:4px solid var(--o);padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+.logo{border:2px solid var(--line);border-radius:14px;padding:12px;display:flex;align-items:center;gap:10px;background:#0b1224}
+.logo svg{width:34px}.logo b{font-size:1.05rem;line-height:1.1}.logo small{display:block;color:var(--mute);font-weight:400;font-size:.7rem}
+.lbl{letter-spacing:4px;font-size:.7rem;color:var(--mute);margin:6px 0 0 4px}
+.team{background:#1c2744;border:1px solid var(--line);color:var(--y);border-radius:14px;padding:16px 10px;font:600 1rem Poppins;cursor:pointer;transition:.2s}
+.team:hover{transform:translateX(4px);border-color:var(--y)}
+.team.on{background:#4a3228;color:#fff;border-color:var(--o);box-shadow:0 0 18px rgba(249,115,22,.45)}
+.reset{background:transparent;border:2px solid var(--y);color:var(--y);border-radius:50px;padding:8px;font:600 .9rem Poppins;cursor:pointer}
+.reset:hover{background:var(--y);color:#1a1205}
+.how li{list-style:none;display:flex;gap:12px;margin:12px 0;align-items:flex-start}
+.how li i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--y);color:#1a1205;display:flex;align-items:center;justify-content:center;font-weight:700}
+.how b{display:block;font-size:.9rem}.how span{color:var(--mute);font-size:.75rem}
+.foot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;color:var(--y);font-weight:600;font-size:.85rem}.foot small{display:block;color:var(--mute);font-weight:400}
+main{padding:16px 20px 30px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(1.3rem,3vw,2.1rem);color:var(--y);font-weight:600;line-height:1.1}
+.sub{color:var(--mute);margin-left:6px}
+.nav{display:flex;gap:6px}.nav button{border:0;border-radius:12px;padding:10px 16px;font:600 .95rem Poppins;cursor:pointer;color:#fff;background:#b8860b;opacity:.75;transition:.2s}
+.nav button.on{background:var(--o);opacity:1}.nav button:hover{opacity:1;transform:translateY(-2px)}
+h4{color:var(--y);margin:14px 0 6px;font-size:1rem}
+.pg{display:none}.pg.show{display:block}
+.row{display:grid;grid-template-columns:270px 1fr;gap:14px}
+.cards{display:flex;flex-direction:column;gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:12px;padding:8px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:68px}
+.card small{display:block;color:#cbd5f0;font-size:.78rem}.card b{font-size:1.7rem;font-weight:600;line-height:1.1}
+.card.gold{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1a1205;border-color:#fbbf24}.card.gold small{color:#3b2a05}
+.ic{flex:none;width:38px;height:38px;border-radius:50%;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.panel h3{font-size:.85rem;margin-bottom:8px}
+.bars{max-height:380px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding-right:6px}
+.bar{display:grid;grid-template-columns:110px 1fr 54px;gap:8px;align-items:center;background:none;border:0;color:var(--text);font:inherit;font-size:.78rem;text-align:left;cursor:pointer;padding:2px 4px;border-radius:6px}
+.bar span:first-child{text-align:right}.bar:hover,.bar.sel{background:rgba(255,255,255,.07)}.bar.sel span:first-child{font-weight:700}
+.tr{height:12px;background:#0a1020;border-radius:3px}.tr i{display:block;height:100%;border-radius:3px;background:var(--c);transition:width .5s}
+table{width:100%;border-collapse:collapse}
+th{background:var(--y);color:#1a1205;text-align:left;padding:8px 10px;font-size:.82rem}
+td{padding:8px 10px;border-bottom:1px solid var(--line);font-size:.9rem}
+tr.tot td{color:var(--y);font-weight:700;font-size:1.05rem;border:0}
+.empty{text-align:center;color:var(--mute);padding:34px 0}
+.tw{overflow-x:auto}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.share{display:grid;grid-template-columns:100px 1fr 44px;gap:8px;align-items:center;margin:8px 0;font-size:.8rem}
+.note{color:var(--mute);font-size:.78rem;margin-top:14px}
+button:focus-visible{outline:2px solid var(--y);outline-offset:2px}
+@media(max-width:1000px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:4px solid var(--o)}.row,.two,.two2,.three{grid-template-columns:1fr}.how,.foot{display:none}.bar{grid-template-columns:90px 1fr 50px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="logo"><svg viewBox="0 0 40 40"><circle cx="8" cy="30" r="6" fill="#f97316"/><circle cx="20" cy="12" r="6" fill="#fb923c"/><circle cx="32" cy="28" r="6" fill="#ef4444"/><path d="M8 30L20 12L32 28" stroke="#f97316" stroke-width="3" fill="none"/></svg><b>Demo Company<small>simulated data</small></b></div>
+  <div class="lbl">TEAMS</div>
+  <div id="teams" style="display:flex;flex-direction:column;gap:10px"></div>
+  <button class="reset" id="reset">Reset</button>
+  <div class="lbl">HOW TO USE</div>
+  <ul class="how"><li><i>1</i><div><b>Pick a team</b><span>see its tools and hours</span></div></li><li><i>2</i><div><b>Click a tool bar</b><span>see purpose and members</span></div></li><li><i>3</i><div><b>Press Reset</b><span>start over</span></div></li></ul>
+  <div class="foot">Data Analyst<small><a href="../index.html#projects" style="color:#94a3c4">Back to portfolio</a></small></div>
+</aside>
+<main>
+  <div class="top"><div><h1>Daily Productivity and Tool Usage Tracker</h1><span class="sub">Week of 23 to 29 Nov 2026 (simulated)</span></div>
+    <div class="nav"><button id="n1" class="on">Overall Summary</button><button id="n2">Tool Insights</button></div></div>
+
+  <section class="pg show" id="p1">
+    <div class="row">
+      <div><h4>Overall</h4><div class="cards" id="ov"></div></div>
+      <div><h4>Selected tool</h4>
+        <div class="two"><div class="card" style="--c:var(--p)"><div><small>Selected Tool Avg / Person</small><b id="s1">Click a tool</b></div><div class="ic">📅</div></div>
+          <div class="card" style="--c:var(--b)"><div><small>Selected Tool Engagement / Day</small><b id="s2">Click a tool</b></div><div class="ic">%</div></div></div>
+        <div class="panel"><h3>Total Hours by Tool</h3><div class="bars" id="tb"></div></div>
+      </div>
+    </div>
+    <div class="panel tw" style="margin-top:12px"><table><thead><tr><th>Team</th><th>Tool</th><th>Purpose</th><th>Total Members</th><th>Users Engaged</th><th>Resource Engagement %</th><th>Total Hours per day</th></tr></thead><tbody id="dt"></tbody></table></div>
+  </section>
+
+  <section class="pg" id="p2">
+    <h4>Tool overview</h4>
+    <div class="three">
+      <div class="card" style="--c:var(--t)"><div><small>Teams Using</small><b id="o1"></b></div><div class="ic">👥</div></div>
+      <div class="card" style="--c:var(--o)"><div><small>Total Hours</small><b id="o2"></b></div><div class="ic">⏱</div></div>
+      <div class="card" style="--c:var(--b)"><div><small>Engagement %</small><b id="o3"></b></div><div class="ic">%</div></div>
+    </div>
+    <div class="two2">
+      <div class="panel"><h3>Total Hours by Tool (click a bar)</h3><div class="bars" id="tb2"></div></div>
+      <div class="panel"><div class="tw"><table><thead><tr><th>Team</th><th>Hours</th><th>Team Size</th><th>Engaged</th><th>Eng. %</th><th>Per Day</th></tr></thead><tbody id="tt"></tbody></table></div>
+        <h3 style="color:var(--y);margin-top:18px" id="sh">Share of Hours by Team</h3><div id="sb"></div></div>
+    </div>
+  </section>
+  <p class="note">Recreated with simulated data. Team names, tools and numbers are made up. The layout shows how my Power BI report works.</p>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const TEAMS=["Team A","Team B","Team C","Team D","Team E"],SIZE=[34,12,9,7,8];
+const TOOLS=["Ticketing","Map Viewer","Remote Desktop","Team Chat","Email","Spreadsheet","CRM","Monitor Console","Scheduler","Reports","Wiki","VPN Client","Cloud Drive","Video Call","Inventory App","Alert Hub","File Transfer","Terminal"];
+const PURP=["Log and track support tickets","View site locations","Fix issues remotely","Day to day messaging","Mail and updates","Track and share data","Manage customer records","Watch live status","Plan visits and shifts","Build daily reports","Look up guides","Secure access","Store shared files","Meetings and calls","Check stock","Handle alerts","Move files between systems","Run server commands"];
+let sd=5;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const MIN=[],ENG=[];
+TEAMS.forEach((_,t)=>{const w=TOOLS.map((_,j)=>rn()<.22?0:Math.pow(rn(),2.2)+.03);w[t%3]+=1.2;const sw=w.reduce((a,b)=>a+b,0),tot=SIZE[t]*7*(5.2+rn()*1.8)*60;
+  MIN.push(w.map(x=>Math.round(tot*x/sw)));ENG.push(w.map(x=>x?Math.max(1,Math.round(SIZE[t]*(.45+rn()*.55))):0))});
+const hm=m=>Math.floor(m/60)+":"+String(Math.round(m%60)).padStart(2,"0");
+let ft=-1,st=-1;
+const tm=$("teams");TEAMS.forEach((n,i)=>{const b=document.createElement("button");b.className="team";b.textContent=n;b.onclick=()=>{ft=ft===i?-1:i;st=-1;draw()};tm.append(b)});
+$("reset").onclick=()=>{ft=-1;st=-1;draw()};
+$("n1").onclick=()=>pg(1);$("n2").onclick=()=>pg(2);
+function pg(n){$("p1").classList.toggle("show",n===1);$("p2").classList.toggle("show",n===2);$("n1").classList.toggle("on",n===1);$("n2").classList.toggle("on",n===2)}
+function tools(){const ts=ft<0?TEAMS.map((_,i)=>i):[ft];return {ts,m:TOOLS.map((_,j)=>ts.reduce((a,t)=>a+MIN[t][j],0))}}
+function bars(el,m){const idx=m.map((v,j)=>[v,j]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]),mx=idx[0][0];
+  el.innerHTML=idx.map((x,r)=>'<button class="bar'+(x[1]===st?" sel":"")+'" data-j="'+x[1]+'" style="--c:'+(x[1]===st?"var(--y)":r===0?"var(--y)":r<3?"var(--o)":"var(--t)")+'"><span>'+TOOLS[x[1]]+'</span><span class="tr"><i style="width:'+x[0]/mx*100+'%"></i></span><span>'+hm(x[0])+"</span></button>").join("");
+  el.querySelectorAll(".bar").forEach(b=>b.onclick=()=>{st=+b.dataset.j;draw()})}
+function draw(){
+  [...tm.children].forEach((b,i)=>b.classList.toggle("on",i===ft));
+  const {ts,m}=tools(),tot=m.reduce((a,b)=>a+b,0),size=ts.reduce((a,t)=>a+SIZE[t],0),top=m.indexOf(Math.max(...m)),used=m.filter(x=>x>0).length;
+  const engAll=ts.reduce((a,t)=>a+Math.round(SIZE[t]*.8),0);
+  const O=[["Total Hours",hm(tot),"var(--o)","⏱"],["Team Top Tool",TOOLS[top]+"<br><span style='font-size:1rem'>"+hm(m[top])+" hrs</span>","var(--y)","🏆","gold"],["Team Size",size,"var(--t)","👥"],["Tools in Use",used,"var(--v)","⚙"],["Productivity Avg / Person",hm(tot/size/7)+" hrs","var(--p)","📅"],["Engagement / Day",Math.round(engAll/size*100)+"%","var(--b)","%"]];
+  $("ov").innerHTML=O.map(c=>'<div class="card '+(c[4]||"")+'" style="--c:'+c[2]+'"><div><small>'+c[0]+"</small><b>"+c[1]+'</b></div><div class="ic">'+c[3]+"</div></div>").join("");
+  if(st>=0&&m[st]===0)st=-1;
+  bars($("tb"),m);bars($("tb2"),m);
+  const dt=$("dt");
+  if(st<0){$("s1").textContent="Click a tool";$("s2").textContent="Click a tool";dt.innerHTML='<tr><td colspan="7" class="empty">Click a tool bar above to see its details</td></tr>'}
+  else{const rows=ts.filter(t=>MIN[t][st]>0);let mem=0,eng=0,mn=0;
+    dt.innerHTML=rows.map(t=>{mem+=SIZE[t];eng+=ENG[t][st];mn+=MIN[t][st];return "<tr><td>"+TEAMS[t]+"</td><td>"+TOOLS[st]+"</td><td>"+PURP[st]+"</td><td>"+SIZE[t]+"</td><td>"+ENG[t][st]+"</td><td>"+Math.round(ENG[t][st]/SIZE[t]*100)+"%</td><td>"+hm(MIN[t][st]/7)+"</td></tr>"}).join("")+'<tr class="tot"><td>Total</td><td></td><td></td><td></td><td></td><td>'+Math.round(eng/mem*100)+"%</td><td>"+hm(mn/7)+"</td></tr>";
+    $("s1").textContent=hm(mn/Math.max(eng,1)/7)+" hrs";$("s2").textContent=Math.round(eng/mem*100)+"%"}
+  // page 2
+  const all=ft<0&&st<0,tl=st<0?TEAMS.map((_,i)=>i):TEAMS.map((_,i)=>i).filter(t=>MIN[t][st]>0),mm=t=>st<0?MIN[t].reduce((a,b)=>a+b,0):MIN[t][st];
+  const sel=ts.filter(t=>tl.includes(t)),th=sel.reduce((a,t)=>a+mm(t),0);
+  $("o1").textContent=sel.length;$("o2").textContent=hm(th);
+  let E=0,Z=0;
+  $("tt").innerHTML=sel.map(t=>{const e=st<0?Math.round(SIZE[t]*.8):ENG[t][st];E+=e;Z+=SIZE[t];return "<tr><td>"+TEAMS[t]+"</td><td>"+hm(mm(t))+"</td><td>"+SIZE[t]+"</td><td>"+e+"</td><td>"+Math.round(e/SIZE[t]*100)+"%</td><td>"+hm(mm(t)/7/Math.max(e,1))+"</td></tr>"}).join("")+'<tr class="tot"><td>Total</td><td>'+hm(th)+"</td><td></td><td></td><td>"+(Z?Math.round(E/Z*100):0)+"%</td><td></td></tr>";
+  $("o3").textContent=(Z?Math.round(E/Z*100):0)+"%";
+  $("sh").textContent="Share of Hours by Team"+(st>=0?": "+TOOLS[st]:"");
+  const cs=["var(--y)","var(--o)","var(--t)"];
+  $("sb").innerHTML=[...sel].sort((a,b)=>mm(b)-mm(a)).map((t,r)=>'<div class="share"><span>'+TEAMS[t]+'</span><span class="tr"><i style="--c:'+(cs[r]||"var(--t)")+";width:"+mm(t)/th*100+'%"></i></span><b>'+Math.round(mm(t)/th*100)+"%</b></div>").join("");
+}
+draw();
+</script>
+<script>
+(function(){
+    const css=`.back-pill{display:inline-flex!important;align-items:center;gap:10px;padding:7px 20px 7px 7px!important;border-radius:50px;background:linear-gradient(135deg,#22d3ee,#8b5cf6,#ec4899)!important;background-size:200% 100%!important;color:#fff!important;font:600 15px Poppins,system-ui,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 22px rgba(139,92,246,.45);transition:transform .25s,background-position .5s,box-shadow .25s}
+.back-pill i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a1020;color:#22d3ee;font-style:normal;transition:transform .25s}
+.back-pill:hover,.back-pill:focus-visible{transform:translateY(-3px);background-position:100% 0!important;box-shadow:0 12px 30px rgba(236,72,153,.5)}
+.back-pill:hover i{transform:translateX(-4px) rotate(-360deg);transition:transform .5s}
+@media(prefers-reduced-motion:reduce){.back-pill,.back-pill i{transition:none}}`;
+    document.head.appendChild(document.createElement("style")).textContent=css;
+    let a=[...document.querySelectorAll("a")].find(x=>/back to portfolio/i.test(x.textContent));
+    if(!a){a=document.createElement("a");a.style.margin="16px";document.body.prepend(a)}
+    a.className="back-pill";
+    a.href="../index.html#projects";
+    a.innerHTML="<i aria-hidden='true'>←</i>Back to portfolio";
+})();
+</script>
+</body>
+</html>

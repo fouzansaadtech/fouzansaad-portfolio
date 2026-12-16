@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Python Audio Automation | Fouzan Saad</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a1020;--panel:#141b34;--line:#2a3560;--text:#eef1ff;--mute:#9aa6d1}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-width:thin;scrollbar-color:#8b5cf6 #0a1020}
+::-webkit-scrollbar{width:12px}::-webkit-scrollbar-track{background:#0a1020}::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#8b5cf6,#ec4899);border-radius:10px;border:3px solid #0a1020}
+body{background:radial-gradient(circle at 90% 0,rgba(236,72,153,.22),transparent 40%),radial-gradient(circle at 5% 90%,rgba(34,211,238,.2),transparent 40%),var(--bg);background-attachment:fixed;color:var(--text);font:400 15px/1.6 Poppins,system-ui,sans-serif;min-height:100vh}
+a{color:#22d3ee}.wrap{max-width:1000px;margin:0 auto;padding:0 20px}nav{padding:18px 0}
+h1{font-size:clamp(1.6rem,4.5vw,2.4rem);background:linear-gradient(90deg,#fbbf24,#ec4899,#8b5cf6,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mute);margin:6px 0 24px;max-width:64ch}
+.flow{display:flex;flex-wrap:wrap;gap:0}
+.st{flex:1;min-width:150px;background:var(--panel);border:1px solid var(--line);padding:16px 12px;text-align:center;position:relative;transition:.3s}
+.st:first-child{border-radius:14px 0 0 14px}.st:last-child{border-radius:0 14px 14px 0}.st+.st{margin-left:-1px}
+.st i{font-style:normal;font-size:1.8rem;display:block}
+.st b{display:block;font-size:.95rem}.st span{font-size:.78rem;color:var(--mute)}
+.st.on{background:linear-gradient(160deg,#2b2160,#4a1f58);border-color:#ec4899;box-shadow:0 8px 28px rgba(236,72,153,.4);z-index:2;transform:scale(1.04)}
+.wave{display:flex;align-items:center;gap:3px;height:44px;margin:26px 0 8px}
+.wave i{flex:1;max-width:6px;background:linear-gradient(#22d3ee,#ec4899);border-radius:3px;height:20%;animation:w 1s ease-in-out infinite alternate}
+.paused i{animation-play-state:paused}
+@keyframes w{to{height:100%}}
+.ctl{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:14px 0}
+button.go{background:linear-gradient(135deg,#22d3ee,#8b5cf6);color:#0a1020;border:0;border-radius:50px;padding:11px 24px;font:600 15px Poppins;cursor:pointer;transition:.2s}
+button.go:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(139,92,246,.45)}
+button.go:disabled{opacity:.5;cursor:wait}
+button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+.sum{display:flex;gap:10px;flex-wrap:wrap}
+.sum span{padding:5px 14px;border-radius:50px;border:1px solid var(--line);background:var(--panel);font-weight:600}
+.tw{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;color:var(--mute);padding:10px 12px;font-weight:500}
+td{padding:10px 12px;border-top:1px solid var(--line);white-space:nowrap}
+tr.in{animation:in .5s}@keyframes in{from{background:rgba(34,211,238,.25);transform:translateX(-14px)}}
+.tag{padding:2px 12px;border-radius:50px;font-weight:600;font-size:.8rem;color:#0a1020}
+.ok{background:#34d399}.bad{background:#fb923c}.wait{background:#64748b;color:#fff}
+.tech{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0}.tech span{padding:5px 14px;border-radius:50px;background:var(--panel);border:1px solid var(--line)}
+.note{color:var(--mute);font-size:.82rem;margin-bottom:40px}
+@media(max-width:700px){.st{min-width:100%;border-radius:0!important}.st+.st{margin:-1px 0 0}.st.on{transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><a href="../index.html#projects">&larr; Back to portfolio</a></div></nav>
+<div class="wrap">
+<h1>Python audio automation</h1>
+<p class="sub">A Python script that turns call recordings into text and cross-checks the details against billing records, so nobody has to listen to calls one by one. This page is a simulation with made-up calls.</p>
+<div class="flow" id="flow"></div>
+<div class="wave paused" id="wave"></div>
+<div class="ctl"><button class="go" id="run">Process 5 sample recordings</button><div class="sum" id="sum"></div></div>
+<div class="tw"><table><thead><tr><th>Recording</th><th>Transcript snippet</th><th>Audio length</th><th>Billing sheet</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="tech"><span>Python</span><span>pandas</span><span>Audio processing</span><span>Speech to text</span><span>Excel</span></div>
+<p class="note">Simulated recordings and results. No real calls, numbers or company data are shown.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const S=[["🎧","Audio files","Call recordings"],["📝","Speech to text","Transcript"],["🔎","Extract details","Duration, status"],["📊","Cross-check","Billing sheet"],["✅","Report","Match or mismatch"]];
+S.forEach(s=>{const d=document.createElement("div");d.className="st";d.innerHTML="<i>"+s[0]+"</i><b>"+s[1]+"</b><span>"+s[2]+"</span>";$("flow").append(d)});
+for(let i=0;i<64;i++){const e=document.createElement("i");e.style.animationDelay=(-Math.random()*1.2)+"s";e.style.animationDuration=(.5+Math.random()*.9)+"s";$("wave").append(e)}
+const D=[["call_0001.wav","\"hello, thank you for calling...\"","00:42","00:42",1],["call_0002.wav","\"please hold while I transfer...\"","01:15","01:15",1],["call_0003.wav","(no speech detected)","00:09","00:31",0],["call_0004.wav","\"I would like to check my balance...\"","02:03","02:03",1],["call_0005.wav","\"the line was silent for a while...\"","00:55","01:20",0]];
+const sp=ms=>new Promise(r=>setTimeout(r,ms));let busy=false;
+$("run").onclick=async()=>{if(busy)return;busy=true;$("run").disabled=true;$("rows").innerHTML="";$("sum").innerHTML="";$("wave").classList.remove("paused");
+  let ok=0,bad=0;
+  for(let i=0;i<D.length;i++){
+    const r=D[i];
+    [...$("flow").children].forEach((c,j)=>c.classList.toggle("on",j===Math.min(i%5,4)));
+    for(let k=0;k<5;k++){[...$("flow").children].forEach((c,j)=>c.classList.toggle("on",j===k));await sp(170)}
+    const tr=document.createElement("tr");tr.className="in";
+    tr.innerHTML="<td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td><td>"+r[3]+'</td><td><span class="tag '+(r[4]?"ok":"bad")+'">'+(r[4]?"Match":"Mismatch")+"</span></td>";
+    $("rows").append(tr);r[4]?ok++:bad++;
+    $("sum").innerHTML='<span style="color:#34d399">'+ok+' matched</span><span style="color:#fb923c">'+bad+" mismatched</span><span>"+(i+1)+" of 5 processed</span>";
+  }
+  $("wave").classList.add("paused");[...$("flow").children].forEach(c=>c.classList.remove("on"));busy=false;$("run").disabled=false;$("run").textContent="Run again"};
+</script>
+<script>
+(function(){
+    const css=`.back-pill{display:inline-flex!important;align-items:center;gap:10px;padding:7px 20px 7px 7px!important;border-radius:50px;background:linear-gradient(135deg,#22d3ee,#8b5cf6,#ec4899)!important;background-size:200% 100%!important;color:#fff!important;font:600 15px Poppins,system-ui,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 22px rgba(139,92,246,.45);transition:transform .25s,background-position .5s,box-shadow .25s}
+.back-pill i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a1020;color:#22d3ee;font-style:normal;transition:transform .25s}
+.back-pill:hover,.back-pill:focus-visible{transform:translateY(-3px);background-position:100% 0!important;box-shadow:0 12px 30px rgba(236,72,153,.5)}
+.back-pill:hover i{transform:translateX(-4px) rotate(-360deg);transition:transform .5s}
+@media(prefers-reduced-motion:reduce){.back-pill,.back-pill i{transition:none}}`;
+    document.head.appendChild(document.createElement("style")).textContent=css;
+    let a=[...document.querySelectorAll("a")].find(x=>/back to portfolio/i.test(x.textContent));
+    if(!a){a=document.createElement("a");a.style.margin="16px";document.body.prepend(a)}
+    a.className="back-pill";
+    a.href="../index.html#projects";
+    a.innerHTML="<i aria-hidden='true'>←</i>Back to portfolio";
+})();
+</script>
+</body>
+</html>

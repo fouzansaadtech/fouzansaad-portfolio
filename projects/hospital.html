@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hospital Database Demo</title>
+<meta name="claude:search" content="An interactive SQL demo on a sample hospital table. Pick a question to see the PostgreSQL query and its result. Dark pgAdmin-style layout.">
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:Poppins,system-ui,sans-serif;background:#0a1020;color:#e2e8f0;padding:24px 5%}h1{color:#22d3ee}p{color:#94a3b8;margin:6px 0 18px}.w{display:grid;grid-template-columns:270px minmax(0,1fr);gap:18px}button{display:block;width:100%;text-align:left;margin-bottom:8px;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#141b34;color:inherit;font:inherit;font-size:14px;cursor:pointer}button.on,button:hover{border-color:#22d3ee}pre{background:#050816;border:1px solid #334155;border-radius:10px;padding:16px;overflow:auto;color:#c4b5fd}.t{overflow:auto;max-height:65vh;margin-top:12px;border:1px solid #334155;border-radius:10px}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}th,td{padding:8px 12px;border-bottom:1px solid #1e293b;text-align:left}th{position:sticky;top:0;background:#1d2850;color:#22d3ee}a{color:#22d3ee}@media(max-width:700px){.w{grid-template-columns:1fr}}</style></head><body>
+<h1>Hospital Database</h1><p>PostgreSQL project demo. Uses 30 sample rows of the 100-row table, so totals differ from the full database. <a href="../index.html#projects" id="back">Back to portfolio</a></p>
+<div class="w"><nav id="m"></nav><main><pre id="q"></pre><p id="n"></p><div class="t"><table id="o"></table></div></main></div>
+<script>
+const N={WC:'Wellness Clinic',FC:'Fortis Care',HH:'Heritage Hospital',CH:'City Hospital',GM:'Global Medicare',AH:'Apollo Health',GV:'Green Valley Hospital',HT:'Healing Touch',SM:'Sunrise Medical',MH:'Metro Hospital'},L={Ch:'Chennai',Pu:'Pune',Ah:'Ahmedabad',Hy:'Hyderabad',Ko:'Kolkata',Ja:'Jaipur',Mu:'Mumbai',Lu:'Lucknow',De:'Delhi',Ba:'Bangalore'};
+const D=`WC,Ch,Orthopedics,47,182,13/12,31364.88
+FC,Pu,ENT,15,51,29/12,47280.19
+WC,Ah,Pediatrics,20,120,10/07,28574.72
+HH,Hy,Urology,8,172,29/04,7000.83
+CH,Ko,Gynecology,35,76,02/10,47210.46
+HH,Hy,Oncology,11,76,02/05,18612.34
+GM,Ah,Oncology,22,99,08/01,47808.55
+AH,Ja,General Medicine,37,173,10/01,12284.65
+HH,Ja,ENT,9,198,06/12,14650.23
+GV,Pu,Pediatrics,30,107,12/07,30006.96
+HT,Mu,Dermatology,39,70,13/09,13282.51
+FC,Ja,Urology,22,38,03/12,13481.90
+CH,Lu,Cardiology,32,67,18/11,36748.42
+FC,Ja,Orthopedics,27,60,18/09,37056.51
+SM,Ah,Gynecology,48,37,08/06,15107.89
+HT,Ch,Cardiology,17,60,27/06,9348.55
+GV,Ch,Pediatrics,40,96,22/03,48548.44
+HT,Ah,Neurology,14,68,11/11,29942.75
+AH,De,Urology,41,111,11/05,43367.53
+FC,Mu,Urology,46,154,14/02,41367.10
+MH,Ba,Dermatology,7,68,10/06,30136.26
+AH,Hy,Dermatology,28,191,04/08,17698.49
+FC,Ah,Oncology,32,116,28/10,40799.02
+AH,Hy,Orthopedics,5,79,25/03,20952.51
+CH,Lu,Oncology,48,91,24/02,10882.40
+AH,Pu,ENT,9,59,11/09,25177.79
+AH,Lu,ENT,9,171,04/06,21666.78
+AH,Lu,Dermatology,20,39,05/05,37856.70
+HT,Pu,Cardiology,46,55,25/09,25298.50
+CH,Hy,Dermatology,7,88,05/12,28558.23`.split('\n').map(s=>{const a=s.split(',');return{hospital_name:N[a[0]],location:L[a[1]],department:a[2],doctors_count:+a[3],patients_count:+a[4],admission_date:'2023-'+a[5].split('/').reverse().join('-'),medical_expenses:+a[6]}});
+const pick=(r,k)=>r.map(x=>Object.fromEntries(k.map(c=>[c,x[c]])));
+const group=(key,col,name,avg)=>{const g={};D.forEach(r=>(g[r[key]]=g[r[key]]||[]).push(r[col]));return Object.entries(g).map(([k,v])=>{const s=v.reduce((a,b)=>a+b,0);return{[key]:k,[name]:+(avg?s/v.length:s).toFixed(2)}})};
+const doc='Arjun:Healing Touch,Karthik:Wellness Clinic,Meena:Metro Hospital,Meena:Green Valley Hospital,Rahul:Healing Touch,Sneha:Global Medicare,Akash:Apollo Health,Divya:City Hospital,Naveen:Healing Touch,Kavya:Metro Hospital,Kavya:Green Valley Hospital,Mohan:Wellness Clinic,Riya:Global Medicare';
+const Q=[
+['All records','SELECT * FROM hospital;',()=>D],
+['Hospitals in Chennai',"SELECT hospital_name FROM hospital\nWHERE location='Chennai';",()=>pick(D.filter(r=>r.location=='Chennai'),['hospital_name'])],
+['Unique departments','SELECT DISTINCT(department) FROM hospital;',()=>[...new Set(D.map(r=>r.department))].map(d=>({department:d}))],
+['More than 20 doctors','SELECT hospital_name, doctors_count FROM hospital\nWHERE doctors_count>20;',()=>pick(D.filter(r=>r.doctors_count>20),['hospital_name','doctors_count'])],
+['Highest expenses first','SELECT hospital_name, medical_expenses FROM hospital\nORDER BY medical_expenses DESC;',()=>pick([...D].sort((a,b)=>b.medical_expenses-a.medical_expenses),['hospital_name','medical_expenses'])],
+['Patients per hospital','SELECT hospital_name, SUM(patients_count) AS treated_patients\nFROM hospital GROUP BY hospital_name;',()=>group('hospital_name','patients_count','treated_patients')],
+['Average expense by department','SELECT department, AVG(medical_expenses) AS avg_exp\nFROM hospital GROUP BY department;',()=>group('department','medical_expenses','avg_exp',1)],
+['Doctors in Chennai (join)',"SELECT d.doctor_name, h.hospital_name, h.location\nFROM hospital h INNER JOIN doctors d\nON h.department=d.department\nWHERE h.location='Chennai';",()=>doc.split(',').map(s=>{const[a,b]=s.split(':');return{doctor_name:'Dr. '+a,hospital_name:b,location:'Chennai'}}),'Recorded output from the full database.']];
+function run(i){const[,sql,f,note]=Q[i],r=f(),k=Object.keys(r[0]);q.textContent=sql;n.textContent=r.length+' rows. '+(note||'');o.innerHTML='<tr>'+k.map(c=>'<th>'+c+'</th>').join('')+'</tr>'+r.map(x=>'<tr>'+k.map(c=>'<td>'+x[c]+'</td>').join('')+'</tr>').join('');[...m.children].forEach((b,j)=>b.classList.toggle('on',i==j))}
+Q.forEach((x,i)=>{const b=document.createElement('button');b.textContent=x[0];b.onclick=()=>run(i);m.appendChild(b)});run(0);
+</script><script>
+(function(){
+    const css=`.back-pill{display:inline-flex!important;align-items:center;gap:10px;padding:7px 20px 7px 7px!important;border-radius:50px;background:linear-gradient(135deg,#22d3ee,#8b5cf6,#ec4899)!important;background-size:200% 100%!important;color:#fff!important;font:600 15px Poppins,system-ui,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 22px rgba(139,92,246,.45);transition:transform .25s,background-position .5s,box-shadow .25s}
+.back-pill i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a1020;color:#22d3ee;font-style:normal;transition:transform .25s}
+.back-pill:hover,.back-pill:focus-visible{transform:translateY(-3px);background-position:100% 0!important;box-shadow:0 12px 30px rgba(236,72,153,.5)}
+.back-pill:hover i{transform:translateX(-4px) rotate(-360deg);transition:transform .5s}
+@media(prefers-reduced-motion:reduce){.back-pill,.back-pill i{transition:none}}`;
+    document.head.appendChild(document.createElement("style")).textContent=css;
+    let a=[...document.querySelectorAll("a")].find(x=>/back to portfolio/i.test(x.textContent));
+    if(!a){a=document.createElement("a");a.style.margin="16px";document.body.prepend(a)}
+    a.className="back-pill";
+    a.href="../index.html#projects";
+    a.innerHTML="<i aria-hidden='true'>←</i>Back to portfolio";
+})();
+</script></body></html>

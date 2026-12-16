@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Call Exclusions Report | Fouzan Saad</title>
+<meta name="description" content="Recreated Power BI style call billing dashboard with simulated data">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--text:#f4f7ff;--mute:#c3cdf0;--blue:#2f6bff;--green:#6ee7a8;--salmon:#f4a582;--amber:#f59e0b;--red:#b45309;--or:#f97316;--cy:#22d3ee;--vi:#8b5cf6}
+*{box-sizing:border-box;margin:0}
+html{scrollbar-width:thin;scrollbar-color:#8b5cf6 #1b2f7a}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track{background:#1b2f7a}::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#8b5cf6,#ec4899);border-radius:10px;border:3px solid #1b2f7a}
+body{background:radial-gradient(circle at 0 90%,rgba(190,120,90,.55),transparent 40%),radial-gradient(circle at 20% 0,rgba(99,102,241,.5),transparent 45%),linear-gradient(135deg,#223a9e,#3b55d9 55%,#4a5fd0);background-attachment:fixed;color:var(--text);font:400 14px/1.4 Poppins,system-ui,sans-serif;min-height:100vh}
+.app{display:grid;grid-template-columns:260px 1fr;gap:18px;padding:18px;max-width:1500px;margin:0 auto}
+.glass{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);border-radius:20px;backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(10,20,80,.3)}
+aside{padding:18px;display:flex;flex-direction:column;gap:10px;align-self:start;position:sticky;top:18px}
+.logo{display:flex;align-items:center;gap:10px;padding:6px 4px 10px}.logo b{line-height:1.1;font-size:1.05rem}.logo small{display:block;font-weight:400;color:var(--mute);font-size:.7rem}
+.nv{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 14px;color:var(--text);font:500 .95rem Poppins;cursor:pointer;text-align:left;transition:.2s}
+.nv:hover{background:rgba(255,255,255,.25)}.nv.on{background:rgba(255,255,255,.3);border-color:#fff}
+.sec{color:#ff8a3d;font-weight:600;margin-top:6px;letter-spacing:.5px}
+.bk{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:9px 12px;color:var(--text);font:inherit;cursor:pointer;text-align:left;transition:.2s}
+.bk:hover{background:rgba(255,255,255,.22)}
+.bk i{width:16px;height:16px;border:2px solid #ff8a3d;border-radius:3px;flex:none;position:relative}
+.bk.on{background:rgba(255,138,61,.28);border-color:#ff8a3d}.bk.on i{background:#ff8a3d}.bk.on i::after{content:"✓";position:absolute;inset:-4px 0 0 1px;font-size:12px;color:#1a1205;font-weight:700}
+.selv{text-align:center;margin-top:8px}.selv small{color:#ff8a3d;display:block}.selv b{font-size:1.2rem}
+.back{color:var(--mute);font-size:.78rem;text-align:center;margin-top:6px}.back a{color:var(--mute)}
+main{min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ti{display:flex;gap:12px;align-items:center}
+h1{font-size:clamp(1.3rem,3vw,2.1rem);font-weight:700;line-height:1.1}
+.ti span{font:600 1.15rem Poppins;color:#5db5ff}.ti span.or{color:#ff8a3d;letter-spacing:1px}
+.months{display:flex;gap:2px;flex-wrap:wrap}
+.mb{background:rgba(30,60,150,.5);border:1px solid rgba(255,255,255,.25);color:var(--text);padding:12px 16px;font:500 .85rem Poppins;cursor:pointer;transition:.2s}
+.mb:hover{background:rgba(90,140,255,.5)}.mb.on{background:#2f6bff;border-color:#fff;box-shadow:0 0 16px #2f6bff}
+.pg{display:none}.pg.show{display:block}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px}
+.kc{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:3px solid var(--c)}
+.kc .ic{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:1.4rem}
+.kc small{display:block;color:var(--mute)}.kc b{font-size:1.9rem;font-weight:600;line-height:1.1;display:block}
+.pill{display:inline-block;border-radius:6px;padding:0 10px;font-size:.78rem;font-weight:600;background:rgba(255,255,255,.18);border:1px solid var(--c)}
+.pn{padding:14px 18px}.pn h3{font-size:.95rem;margin-bottom:10px;display:flex;justify-content:space-between}
+.g2{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.cols{display:flex;align-items:flex-end;gap:6%;height:170px;border-bottom:1px solid rgba(255,255,255,.3);padding:0 4%;position:relative}
+.cols::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px dashed rgba(255,255,255,.25)}
+.grp{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:4px;height:100%;transition:opacity .3s;z-index:1}
+.grp i{width:24%;max-width:22px;border-radius:3px 3px 0 0;background:var(--c);transition:height .5s}
+.lb{display:flex;justify-content:space-around;font-size:.78rem;color:var(--mute);margin-top:6px}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:.74rem;margin-top:8px;justify-content:center}.lg b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+.donut{width:180px;height:180px;border-radius:50%;margin:4px auto 10px;position:relative;transition:.5s}
+.donut::after{content:attr(data-t);position:absolute;inset:30px;border-radius:50%;background:#3453c9;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:600}
+.cd div{display:flex;align-items:center;gap:14px;padding:14px 6px}.cd small{color:var(--mute);flex:1}.cd b{font-size:1.6rem;font-weight:600}
+.g4{display:grid;grid-template-columns:1.6fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th{text-align:left;color:var(--mute);font-weight:400;padding:6px 8px;border-bottom:2px solid rgba(255,255,255,.5)}
+td{padding:9px 8px}
+tr.tot td{font-size:1.05rem;font-weight:700;border-top:2px solid rgba(255,255,255,.5)}
+.pc{background:rgba(110,231,168,.25);border:1px solid var(--green);border-radius:50px;padding:0 10px;font-size:.75rem}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.mini .kc{padding:12px;gap:10px;flex-direction:row}.mini .kc .ic{width:42px;height:42px;font-size:1.1rem}.mini .kc b{font-size:1.4rem}
+.tw{max-height:230px;overflow:auto}
+.note{color:var(--mute);font-size:.78rem;margin-top:16px}
+button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+@media(max-width:1100px){.app{grid-template-columns:1fr}aside{position:static}.g3,.g2,.g4{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="glass">
+  <div class="logo"><svg width="38" viewBox="0 0 40 40"><circle cx="8" cy="30" r="6" fill="#f97316"/><circle cx="20" cy="12" r="6" fill="#fb923c"/><circle cx="32" cy="28" r="6" fill="#ef4444"/><path d="M8 30L20 12L32 28" stroke="#f97316" stroke-width="3" fill="none"/></svg><b>Demo Company<small>simulated data</small></b></div>
+  <button class="nv on" id="nv1">▦ Overall Summary</button>
+  <button class="nv" id="nv2">🏛 Bank View</button>
+  <div class="sec" id="sec">BANKS</div>
+  <div id="banks" style="display:flex;flex-direction:column;gap:8px"></div>
+  <div class="selv"><small>Selected View</small><b id="sv">Overview</b></div>
+  <div class="back"><a href="../index.html#projects">&larr; Back to portfolio</a></div>
+</aside>
+<main>
+  <div class="top">
+    <div class="ti"><svg width="46" viewBox="0 0 24 24" fill="#3b9bff"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+      <div><h1>Call Exclusions Report</h1><span id="sub">Call Billing &amp; Payment Summary</span></div></div>
+    <div class="months" id="months"></div>
+  </div>
+
+  <section class="pg show" id="p1">
+    <div class="g3">
+      <div class="glass kc" style="--c:#4f8bff"><div class="ic">💳</div><div><small>Total Additional Mins Invoice</small><b id="a1"></b><span class="pill" id="a1p" style="--c:#4f8bff"></span></div></div>
+      <div class="glass kc" style="--c:#f5b041"><div class="ic">✔</div><div><small>Paid</small><b id="a2"></b><span class="pill" id="a2p" style="--c:#f5b041"></span></div></div>
+      <div class="glass kc" style="--c:#34d399"><div class="ic">🛡</div><div><small>Saved</small><b id="a3"></b><span class="pill" id="a3p" style="--c:#34d399"></span></div></div>
+    </div>
+    <div class="g2">
+      <div class="glass pn"><h3>Total Invoice, Saved and Paid by Month</h3><div class="cols" id="cols"></div><div class="lb" id="lb"></div>
+        <div class="lg"><span style="--c:var(--blue)"><b></b>Total Invoice</span><span style="--c:var(--green)"><b></b>Saved</span><span style="--c:var(--salmon)"><b></b>Paid</span></div></div>
+      <div class="glass pn"><h3>Deducted Calls</h3><div class="donut" id="dn"></div>
+        <div class="lg"><span style="--c:var(--amber)"><b></b>Idle Duration</span><span style="--c:#2563eb"><b></b>Bot Not Initiated</span><span style="--c:var(--red)"><b></b>NOANSWER</span></div><p class="lb" id="dl" style="margin-top:8px"></p></div>
+      <div class="glass pn cd"><h3>Call Duration Summary</h3><div><small>Total Calls</small><b id="c1"></b></div><div><small>Inbound</small><b id="c2"></b></div><div><small>Outbound</small><b id="c3"></b></div></div>
+    </div>
+    <div class="g4">
+      <div class="glass pn"><h3>Monthly overview</h3><table><thead><tr><th>Month</th><th>Total Invoice</th><th>Paid</th><th>Saved</th><th>% Paid</th></tr></thead><tbody id="mo"></tbody></table></div>
+      <div><div class="mini">
+        <div class="glass kc" style="--c:#22d3ee"><div class="ic">📍</div><div><small>Sites</small><b id="m1"></b></div></div>
+        <div class="glass kc" style="--c:#f59e0b"><div class="ic">⊘</div><div><small>Deducted Calls</small><b id="m2"></b></div></div>
+        <div class="glass kc" style="--c:#8b5cf6"><div class="ic">🏛</div><div><small>Total Banks</small><b id="m3"></b></div></div></div>
+        <div class="glass pn"><h3>Daily Trend</h3><svg id="tr" viewBox="0 0 400 130" style="width:100%"></svg></div></div>
+    </div>
+  </section>
+
+  <section class="pg" id="p2">
+    <div class="g3">
+      <div class="glass kc" style="--c:#8b5cf6"><div class="ic">🏛</div><div><small>Total Banks</small><b id="b1"></b></div></div>
+      <div class="glass kc" style="--c:#22d3ee"><div class="ic">📍</div><div><small>Registered Sites</small><b id="b2"></b></div></div>
+      <div class="glass kc" style="--c:#f59e0b"><div class="ic">⊘</div><div><small>Deducted Calls</small><b id="b3"></b></div></div>
+    </div>
+    <div class="g4" style="grid-template-columns:1.6fr 1fr;margin-bottom:16px">
+      <div class="glass pn"><h3>Calls per day</h3><div class="cols" id="dc" style="gap:1px;padding:0"></div><div class="lb" id="dlb"></div></div>
+      <div class="glass pn cd"><h3>Call Duration Summary</h3><div><small>Total Calls</small><b id="d1"></b></div><div><small>Inbound</small><b id="d2"></b></div><div><small>Outbound</small><b id="d3"></b></div></div>
+    </div>
+    <div class="glass pn"><h3>Sites under banks</h3><div class="tw"><table><thead><tr><th>Sites</th><th>Total Calls</th><th>Saved Calls</th><th>Exclusion Rate</th></tr></thead><tbody id="st"></tbody></table></div></div>
+  </section>
+  <p class="note">Recreated with simulated data. Bank names, sites, call counts and amounts are made up. Click months and banks to filter.</p>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id),F=n=>Math.round(n).toLocaleString("en-IN"),R=n=>"₹"+(Math.round(n*100)/100).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const MON=["Aug 2026","Sep 2026","Oct 2026","Nov 2026"],DAYS=[31,30,31,30],BK=["Bank A","Bank B","Bank C","Bank D","Bank E","Bank F","Bank G"],SH=[.27,.21,.16,.13,.1,.08,.05],REG=[860,640,590,520,480,430,392],PF=[.64,.57,.6,.5];
+let sd=3;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
+const D=[];let day=0;DAYS.forEach((n,m)=>{for(let i=0;i<n;i++,day++)D.push({m,c:Math.round((650*Math.exp(-day/60)+120)*(.6+rn()*.8)),dr:.26+rn()*.12})});
+let selM=[],selB=[],page=1;
+const mb=$("months");MON.forEach((n,i)=>{const b=document.createElement("button");b.className="mb";b.textContent=n;b.onclick=()=>{selM=selM.includes(i)?selM.filter(x=>x!==i):[...selM,i];draw()};mb.append(b)});
+const bb=$("banks");BK.forEach((n,i)=>{const b=document.createElement("button");b.className="bk";b.innerHTML="<i></i>"+n;b.onclick=()=>{selB=selB.includes(i)?selB.filter(x=>x!==i):[...selB,i];if(selB.length)pg(2);draw()};bb.append(b)});
+$("nv1").onclick=()=>{selB=[];selM=[];pg(1);draw()};$("nv2").onclick=()=>{pg(2);draw()};
+function pg(n){page=n;$("p1").classList.toggle("show",n===1);$("p2").classList.toggle("show",n===2);$("nv1").classList.toggle("on",n===1);$("nv2").classList.toggle("on",n===2);$("sub").textContent=n===1?"Call Billing & Payment Summary":"BANK VIEW";$("sub").className=n===1?"":"or"}
+function agg(ms,share){const o={c:0,ded:0,m:{}};ms.forEach(m=>o.m[m]={c:0,ded:0});D.forEach(d=>{if(!ms.includes(d.m))return;const c=d.c*share,x=c*d.dr;o.c+=c;o.ded+=x;o.m[d.m].c+=c;o.m[d.m].ded+=x});return o}
+function draw(){
+  [...mb.children].forEach((b,i)=>b.classList.toggle("on",selM.includes(i)));[...bb.children].forEach((b,i)=>b.classList.toggle("on",selB.includes(i)));
+  const ms=selM.length?selM:[0,1,2,3],share=selB.length?selB.reduce((a,i)=>a+SH[i],0):1,A=agg(ms,share);
+  $("sv").textContent=selB.length?(selB.length===1?BK[selB[0]]:selB.length+" banks"):(selM.length?selM.map(i=>MON[i].slice(0,3)).join(", "):"Overview");
+  const inv=m=>A.m[m].ded*4.2,paid=m=>inv(m)*PF[m],totI=ms.reduce((a,m)=>a+inv(m),0),totP=ms.reduce((a,m)=>a+paid(m),0),totS=totI-totP;
+  $("a1").textContent=R(totI);$("a1p").textContent=ms.length===4?"Aug – Nov 2026":ms.map(i=>MON[i].slice(0,3)).join(", ");
+  $("a2").textContent=R(totP);$("a2p").textContent=Math.round(totP/totI*100)+"% of Invoice";
+  $("a3").textContent=R(totS);$("a3p").textContent=Math.round(totS/totI*100)+"% of Invoice";
+  const mx=Math.max(...[0,1,2,3].map(m=>agg([m],share).ded*4.2));
+  $("cols").innerHTML=[0,1,2,3].map(m=>{const i=agg([m],share).ded*4.2,p=i*PF[m],h=v=>v/mx*100;return '<div class="grp" style="opacity:'+(ms.includes(m)?1:.25)+'"><i style="--c:var(--blue);height:'+h(i)+'%"></i><i style="--c:var(--green);height:'+h(i-p)+'%"></i><i style="--c:var(--salmon);height:'+h(p)+'%"></i></div>'}).join("");
+  $("lb").innerHTML=MON.map(n=>"<span>"+n+"</span>").join("");
+  const idle=A.ded*.665,bot=A.ded*.115,noa=A.ded*.22,a=idle/A.ded*100,b=a+bot/A.ded*100;
+  $("dn").style.background="conic-gradient(var(--amber) 0 "+a+"%,#2563eb "+a+"% "+b+"%,var(--red) "+b+"% 100%)";$("dn").dataset.t=F(A.ded);
+  $("dl").textContent=F(idle)+" idle  |  "+F(bot)+" bot not initiated  |  "+F(noa)+" no answer";
+  const ib=A.c*.82;$("c1").textContent=F(A.c);$("c2").textContent=F(ib);$("c3").textContent=F(A.c-ib);
+  $("mo").innerHTML=ms.map(m=>"<tr><td>"+MON[m]+"</td><td>"+R(inv(m))+"</td><td>"+R(paid(m))+"</td><td>"+R(inv(m)-paid(m))+'</td><td><span class="pc">'+Math.round(PF[m]*100)+"%</span></td></tr>").join("")+'<tr class="tot"><td>Total ('+ms.length+" Months)</td><td>"+R(totI)+"</td><td>"+R(totP)+"</td><td>"+R(totS)+'</td><td><span class="pc">'+Math.round(totP/totI*100)+"%</span></td></tr>";
+  const sites=(selB.length?selB:[0,1,2,3,4,5,6]).reduce((a,i)=>a+REG[i],0);
+  $("m1").textContent=F(sites);$("m2").textContent=F(A.ded);$("m3").textContent=selB.length||7;
+  const mxd=Math.max(...D.map(d=>d.c)),pt=(d,i)=>(i/(D.length-1)*400).toFixed(1)+","+(120-d.c/mxd*105).toFixed(1);
+  let tr='<line x1="0" x2="400" y1="120" y2="120" stroke="rgba(255,255,255,.4)"/>';
+  MON.forEach((n,m)=>{const pts=D.map((d,i)=>[d,i]).filter(x=>x[0].m===m).map(x=>pt(x[0],x[1]));tr+='<polyline fill="none" stroke="'+["#9ec1ff","#b7a6ff","#ffb0a0","#9be8c4"][m]+'" stroke-width="1.6" opacity="'+(ms.includes(m)?1:.2)+'" points="'+pts.join(" ")+'"/>'});
+  let acc=0;MON.forEach((n,m)=>{tr+='<text x="'+(acc/D.length*400+2)+'" y="128" fill="#c3cdf0" font-size="7">'+n+"</text>";acc+=DAYS[m]});$("tr").innerHTML=tr;
+  // bank view
+  $("b1").textContent=selB.length||7;$("b2").textContent=F(sites);$("b3").textContent=F(A.ded);$("d1").textContent=F(A.c);$("d2").textContent=F(ib);$("d3").textContent=F(A.c-ib);
+  const vis=D.filter(d=>ms.includes(d.m)),vm=Math.max(...vis.map(d=>d.c));
+  $("dc").innerHTML=vis.map(d=>'<i style="flex:1;background:#2f8bff;border-radius:2px 2px 0 0;height:'+d.c/vm*100+'%"></i>').join("");
+  $("dlb").innerHTML=ms.map(m=>"<span>"+MON[m]+"</span>").join("");
+  let rows=[];(selB.length?selB:[0,1,2,3,4,5,6]).forEach(i=>{let s=sd+i*97;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let k=0;k<25;k++){const c=1+Math.floor(r()*9),sv=Math.round(c*(.2+r()*.6));rows.push(["BK"+"ABCDEFG"[i]+"_"+(100000+Math.floor(r()*899999)),c,sv])}});
+  rows.sort((x,y)=>y[2]-x[2]);
+  $("st").innerHTML=rows.slice(0,60).map(x=>"<tr><td>"+x[0]+"</td><td>"+x[1]+"</td><td>"+x[2]+"</td><td>"+(x[2]/x[1]*100).toFixed(2)+"%</td></tr>").join("")+'<tr class="tot"><td>Total</td><td>'+F(A.c)+"</td><td>"+F(A.ded)+"</td><td>"+(A.ded/A.c*100).toFixed(2)+"%</td></tr>";
+}
+draw();
+</script>
+<script>
+(function(){
+    const css=`.back-pill{display:inline-flex!important;align-items:center;gap:10px;padding:7px 20px 7px 7px!important;border-radius:50px;background:linear-gradient(135deg,#22d3ee,#8b5cf6,#ec4899)!important;background-size:200% 100%!important;color:#fff!important;font:600 15px Poppins,system-ui,sans-serif!important;text-decoration:none!important;box-shadow:0 6px 22px rgba(139,92,246,.45);transition:transform .25s,background-position .5s,box-shadow .25s}
+.back-pill i{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#0a1020;color:#22d3ee;font-style:normal;transition:transform .25s}
+.back-pill:hover,.back-pill:focus-visible{transform:translateY(-3px);background-position:100% 0!important;box-shadow:0 12px 30px rgba(236,72,153,.5)}
+.back-pill:hover i{transform:translateX(-4px) rotate(-360deg);transition:transform .5s}
+@media(prefers-reduced-motion:reduce){.back-pill,.back-pill i{transition:none}}`;
+    document.head.appendChild(document.createElement("style")).textContent=css;
+    let a=[...document.querySelectorAll("a")].find(x=>/back to portfolio/i.test(x.textContent));
+    if(!a){a=document.createElement("a");a.style.margin="16px";document.body.prepend(a)}
+    a.className="back-pill";
+    a.href="../index.html#projects";
+    a.innerHTML="<i aria-hidden='true'>←</i>Back to portfolio";
+})();
+</script>
+</body>
+</html>
